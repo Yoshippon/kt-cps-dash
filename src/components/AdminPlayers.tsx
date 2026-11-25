@@ -4,10 +4,6 @@ import type { PlayerRow } from '../types/database'
 import { fetchMatches, type MatchRecord } from '../services/matches'
 import { TEAM_EMOJIS } from '../teamEmojis'
 
-function isFriday(date: string) {
-  return new Date(`${date}T12:00:00`).getDay() === 5
-}
-
 function formatDiscordResults(date: string, matches: MatchRecord[]) {
   const formatTeam = (name: string) => `${name}${TEAM_EMOJIS[name] ? ` ${TEAM_EMOJIS[name]}` : ''}`
   const mapWidth = Math.max(...matches.map((match) => match.map.length))
@@ -23,7 +19,7 @@ function formatDiscordResults(date: string, matches: MatchRecord[]) {
 function AdminPlayers({ isActive }: { isActive: boolean }) {
   const [players, setPlayers] = useState<PlayerRow[]>([])
   const [matches, setMatches] = useState<MatchRecord[]>([])
-  const [selectedFriday, setSelectedFriday] = useState('')
+  const [selectedDate, setSelectedDate] = useState('')
   const [linkByPlayer, setLinkByPlayer] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -39,10 +35,10 @@ function AdminPlayers({ isActive }: { isActive: boolean }) {
     fetchMatches()
       .then((fetchedMatches) => {
         setMatches(fetchedMatches)
-        const latestFriday = [...new Set(fetchedMatches.map((match) => match.date).filter(isFriday))]
+        const latestDate = [...new Set(fetchedMatches.map((match) => match.date))]
           .sort()
           .at(-1) ?? ''
-        setSelectedFriday((current) => current || latestFriday)
+        setSelectedDate((current) => current || latestDate)
       })
       .catch((fetchError) => setError(fetchError instanceof Error ? fetchError.message : 'Failed to load match results.'))
   }, [isActive])
@@ -63,17 +59,17 @@ function AdminPlayers({ isActive }: { isActive: boolean }) {
     }
   }
 
-  const fridays = [...new Set(matches.map((match) => match.date).filter(isFriday))].sort().reverse()
-  const selectedMatches = matches.filter((match) => match.date === selectedFriday)
+  const dates = [...new Set(matches.map((match) => match.date))].sort().reverse()
+  const selectedMatches = matches.filter((match) => match.date === selectedDate)
 
   const handleCopyResults = async () => {
-    if (!selectedFriday || selectedMatches.length === 0) return
+    if (!selectedDate || selectedMatches.length === 0) return
 
     setIsCopyingResults(true)
     setResultsCopied(false)
     setError(null)
     try {
-      await navigator.clipboard.writeText(formatDiscordResults(selectedFriday, selectedMatches))
+      await navigator.clipboard.writeText(formatDiscordResults(selectedDate, selectedMatches))
       setResultsCopied(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not copy game results.')
@@ -91,18 +87,18 @@ function AdminPlayers({ isActive }: { isActive: boolean }) {
           <h2 id="discord-results-heading">Game results</h2>
         </div>
         <label>
-          Friday
-          <select value={selectedFriday} onChange={(event) => {
-            setSelectedFriday(event.target.value)
+          Day
+          <select value={selectedDate} onChange={(event) => {
+            setSelectedDate(event.target.value)
             setResultsCopied(false)
-          }} disabled={fridays.length === 0}>
-            {fridays.map((friday) => <option key={friday} value={friday}>{new Date(`${friday}T12:00:00`).toLocaleDateString('en-GB')}</option>)}
+          }} disabled={dates.length === 0}>
+            {dates.map((date) => <option key={date} value={date}>{new Date(`${date}T12:00:00`).toLocaleDateString('en-GB')}</option>)}
           </select>
         </label>
-        <button type="button" onClick={handleCopyResults} disabled={!selectedFriday || selectedMatches.length === 0 || isCopyingResults}>
+        <button type="button" onClick={handleCopyResults} disabled={!selectedDate || selectedMatches.length === 0 || isCopyingResults}>
           {isCopyingResults ? 'Copying…' : resultsCopied ? 'Copied' : 'Copy results'}
         </button>
-        {fridays.length === 0 && <p>No Friday game results found.</p>}
+        {dates.length === 0 && <p>No game results found.</p>}
       </section>
       <section className="admin-players-table-wrap">
         <table className="admin-players-table">
