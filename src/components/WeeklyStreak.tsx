@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchMatches, type MatchRecord } from '../services/matches'
 
 type WeeklyStreak = {
-  games: number
+  weeks: number
   lastWeekWithoutMatch: string
 }
 
@@ -20,23 +20,22 @@ const getPreviousWeekKey = (weekKey: string) => {
 }
 
 function getWeeklyStreak(matches: Pick<MatchRecord, 'date'>[]): WeeklyStreak {
-  const gamesByWeek = new Map<string, number>()
+  const weeksWithMatches = new Set<string>()
   matches.forEach((match) => {
-    const week = getWeekKey(match.date)
-    gamesByWeek.set(week, (gamesByWeek.get(week) ?? 0) + 1)
+    weeksWithMatches.add(getWeekKey(match.date))
   })
 
-  const latestWeek = [...gamesByWeek.keys()].sort().at(-1)
-  if (!latestWeek) return { games: 0, lastWeekWithoutMatch: '' }
+  const latestWeek = [...weeksWithMatches].sort().at(-1)
+  if (!latestWeek) return { weeks: 0, lastWeekWithoutMatch: '' }
 
-  let games = 0
+  let weeks = 0
   let week = latestWeek
-  while (gamesByWeek.has(week)) {
-    games += gamesByWeek.get(week) ?? 0
+  while (weeksWithMatches.has(week)) {
+    weeks += 1
     week = getPreviousWeekKey(week)
   }
 
-  return { games, lastWeekWithoutMatch: week }
+  return { weeks, lastWeekWithoutMatch: week }
 }
 
 function WeeklyStreak() {
@@ -52,13 +51,12 @@ function WeeklyStreak() {
   if (error) return <span className="weekly-streak weekly-streak-error" role="status">{error}</span>
   if (!streak) return null
 
-  const gameLabel = streak.games === 1 ? 'game' : 'games'
   return (
     <span
       className="weekly-streak"
       title={streak.lastWeekWithoutMatch ? `Last week without a game: ${streak.lastWeekWithoutMatch}` : 'No games recorded'}
     >
-      {streak.games} {gameLabel} streak <span className="streak-fire" aria-hidden="true">🔥</span>
+      {streak.weeks} week streak <span className="streak-fire" aria-hidden="true">🔥</span>
     </span>
   )
 }
