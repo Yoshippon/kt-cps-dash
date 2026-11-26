@@ -14,13 +14,19 @@ export const getConsecutiveGames = (matches: PlayerMatch[]) => {
   const players = [...new Set(matches.flatMap((match) => [match.player1, match.player2]))]
 
   return new Map(players.map((player) => {
-    const playerWeeks = new Set(matches
+    const gamesByWeek = new Map<string, number>()
+    matches
       .filter((match) => match.player1 === player || match.player2 === player)
-      .map((match) => getWeekKey(match.date)))
+      .forEach((match) => {
+        const week = getWeekKey(match.date)
+        gamesByWeek.set(week, (gamesByWeek.get(week) ?? 0) + 1)
+      })
+
     let streak = 0
     for (const week of weeks) {
-      if (!playerWeeks.has(week)) break
-      streak += 1
+      const games = gamesByWeek.get(week)
+      if (!games) break
+      streak += games
     }
     return [player, streak]
   }))

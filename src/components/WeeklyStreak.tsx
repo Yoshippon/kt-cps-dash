@@ -2,37 +2,41 @@ import { useEffect, useState } from 'react'
 import { fetchMatches, type MatchRecord } from '../services/matches'
 
 type WeeklyStreak = {
-  weeks: number
-  lastFridayWithoutMatch: string
+  games: number
+  lastWeekWithoutMatch: string
 }
 
-const toDateKey = (date: Date) => [
-  date.getFullYear(),
-  String(date.getMonth() + 1).padStart(2, '0'),
-  String(date.getDate()).padStart(2, '0'),
-].join('-')
-
-const formatDate = (date: string) => {
-  const [year, month, day] = date.split('-')
-  return `${day}/${month}/${year}`
+const getWeekKey = (date: string) => {
+  const day = new Date(`${date}T00:00:00Z`)
+  const mondayOffset = (day.getUTCDay() + 6) % 7
+  day.setUTCDate(day.getUTCDate() - mondayOffset)
+  return day.toISOString().slice(0, 10)
 }
 
-function getWeeklyStreak(matches: Pick<MatchRecord, 'date'>[], now = new Date()): WeeklyStreak {
-  const fridaysWithMatches = new Set(matches
-    .filter((match) => new Date(`${match.date}T12:00:00`).getDay() === 5)
-    .map((match) => match.date))
-  const friday = new Date(now)
-  friday.setHours(12, 0, 0, 0)
-  const daysSinceMonday = (friday.getDay() + 6) % 7
-  friday.setDate(friday.getDate() - daysSinceMonday - 3)
+const getPreviousWeekKey = (weekKey: string) => {
+  const week = new Date(`${weekKey}T00:00:00Z`)
+  week.setUTCDate(week.getUTCDate() - 7)
+  return week.toISOString().slice(0, 10)
+}
 
-  let weeks = 0
-  while (fridaysWithMatches.has(toDateKey(friday))) {
-    weeks += 1
-    friday.setDate(friday.getDate() - 7)
+function getWeeklyStreak(matches: Pick<MatchRecord, 'date'>[]): WeeklyStreak {
+  const gamesByWeek = new Map<string, number>()
+  matches.forEach((match) => {
+    const week = getWeekKey(match.date)
+    gamesByWeek.set(week, (gamesByWeek.get(week) ?? 0) + 1)
+  })
+
+  const latestWeek = [...gamesByWeek.keys()].sort().at(-1)
+  if (!latestWeek) return { games: 0, lastWeekWithoutMatch: '' }
+
+  let games = 0
+  let week = latestWeek
+  while (gamesByWeek.has(week)) {
+    games += gamesByWeek.get(week) ?? 0
+    week = getPreviousWeekKey(week)
   }
 
-  return { weeks, lastFridayWithoutMatch: toDateKey(friday) }
+  return { games, lastWeekWithoutMatch: week }
 }
 
 function WeeklyStreak() {
@@ -48,13 +52,13 @@ function WeeklyStreak() {
   if (error) return <span className="weekly-streak weekly-streak-error" role="status">{error}</span>
   if (!streak) return null
 
-  const weekLabel = streak.weeks === 1 ? 'week' : 'weeks'
+  const gameLabel = streak.games === 1 ? 'game' : 'games'
   return (
     <span
       className="weekly-streak"
-      title={`Last Friday without a match: ${formatDate(streak.lastFridayWithoutMatch)}`}
+      title={streak.lastWeekWithoutMatch ? `Last week without a game: ${streak.lastWeekWithoutMatch}` : 'No games recorded'}
     >
-      {streak.weeks} {weekLabel} streak <span className="streak-fire" aria-hidden="true">🔥</span>
+      {streak.games} {gameLabel} streak <span className="streak-fire" aria-hidden="true">🔥</span>
     </span>
   )
 }

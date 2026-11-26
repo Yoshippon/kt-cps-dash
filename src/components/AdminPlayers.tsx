@@ -4,6 +4,10 @@ import type { PlayerRow } from '../types/database'
 import { fetchMatches, type MatchRecord } from '../services/matches'
 import { TEAM_EMOJIS } from '../teamEmojis'
 
+function isFriday(date: string) {
+  return new Date(`${date}T12:00:00`).getDay() === 5
+}
+
 function formatDiscordResults(date: string, matches: MatchRecord[]) {
   const formatTeam = (name: string) => `${name}${TEAM_EMOJIS[name] ? ` ${TEAM_EMOJIS[name]}` : ''}`
   const mapWidth = Math.max(...matches.map((match) => match.map.length))
@@ -35,10 +39,9 @@ function AdminPlayers({ isActive }: { isActive: boolean }) {
     fetchMatches()
       .then((fetchedMatches) => {
         setMatches(fetchedMatches)
-        const latestDate = [...new Set(fetchedMatches.map((match) => match.date))]
-          .sort()
-          .at(-1) ?? ''
-        setSelectedDate((current) => current || latestDate)
+        const dates = [...new Set(fetchedMatches.map((match) => match.date))].sort()
+        const latestFriday = dates.filter(isFriday).at(-1)
+        setSelectedDate((current) => current || latestFriday || dates.at(-1) || '')
       })
       .catch((fetchError) => setError(fetchError instanceof Error ? fetchError.message : 'Failed to load match results.'))
   }, [isActive])
