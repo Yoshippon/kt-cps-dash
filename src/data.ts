@@ -137,6 +137,7 @@ const FALLBACK_MAPS: MapData[] = [
   { name: 'Sector Fatalis', category: 'Open', owners: ['Rafa 1'] },
   { name: 'WTC', category: 'Open', owners: ['Leon'] },
   { name: 'Bunda Secundus', category: 'Hazardous Terrain', owners: ['Davi'] },
+  { name: 'Armaggedon', category: 'Open', owners: ['Joao'] },
 ]
 
 const FALLBACK_MATCHES: Match[] = [
