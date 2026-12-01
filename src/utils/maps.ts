@@ -11,7 +11,8 @@ export const MAP_ORDER = [
   'WTC',
   'Dust II',
   'Bunda Secundus',
-  'Armaggedon',
+  'Armageddon',
+  'KZ Armageddon',
 ]
 
 const mapOrderIndex = new Map(MAP_ORDER.map((mapName, index) => [mapName, index]))

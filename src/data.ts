@@ -137,7 +137,8 @@ const FALLBACK_MAPS: MapData[] = [
   { name: 'Sector Fatalis', category: 'Open', owners: ['Rafa 1'] },
   { name: 'WTC', category: 'Open', owners: ['Leon'] },
   { name: 'Bunda Secundus', category: 'Hazardous Terrain', owners: ['Davi'] },
-  { name: 'Armaggedon', category: 'Open', owners: ['Joao'] },
+  { name: 'Armageddon', category: 'Open', owners: ['Joao'] },
+  { name: 'KZ Armageddon', category: 'Open', owners: ['Joao'] },
 ]
 
 const FALLBACK_MATCHES: Match[] = [
@@ -387,6 +388,52 @@ const FALLBACK_MATCHES: Match[] = [
 
 export const TEAMS = [
   [
+  {
+    "killTeam": "Legion of The Damned",
+    "genericFaction": "Imperium",
+    "fortyKFaction": "Space Marines",
+    "season": 6,
+    "boxNumber": "23",
+    "boxName": "Armageddon",
+    "category": "Semi-Elite",
+    "operatives": 8,
+    "wounds": null,
+    "apl": null,
+    "releaseDate": "2026-12-01",
+    "minOperatives": 8,
+    "maxOperatives": 8,
+    "minWounds": null,
+    "maxWounds": null,
+    "minApl": null,
+    "maxApl": null,
+    "minActivations": null,
+    "maxActivations": null,
+    "killOp": 8,
+    "trooperApl": 3
+  },
+  {
+    "killTeam": "Nobz",
+    "genericFaction": "Xenos",
+    "fortyKFaction": "Orks",
+    "season": 6,
+    "boxNumber": "23",
+    "boxName": "Armageddon",
+    "category": "Semi-Elite",
+    "operatives": 8,
+    "wounds": null,
+    "apl": null,
+    "releaseDate": "2026-12-01",
+    "minOperatives": 8,
+    "maxOperatives": 8,
+    "minWounds": null,
+    "maxWounds": null,
+    "minApl": null,
+    "maxApl": null,
+    "minActivations": null,
+    "maxActivations": null,
+    "killOp": 5,
+    "trooperApl": 3
+  },
   {
     "killTeam": "Strike Force Variel",
     "genericFaction": "Imperium",
