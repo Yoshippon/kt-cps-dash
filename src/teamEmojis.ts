@@ -43,6 +43,8 @@ export const TEAM_EMOJIS: Record<string, string> = {
   'Canoptek Circle': '🕷️',
   Deathwatch: '⌚',
   'Wolf Scouts': '🐺',
+  'Legion of The Damned': '💀',
+  'Nobz Mob': ':troll:',
   'XV26 Stealth Battlesuits': '🙈',
   'Celestial Insidiants': '⚜️',
   Murderwing: '🧚‍♂️',
