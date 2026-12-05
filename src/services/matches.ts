@@ -51,6 +51,7 @@ export type TeamOption = {
 export type TacOpOption = {
   name: string
   archetype: string
+  approvedOpsPack: string
 }
 
 export const TAC_OP_ARCHETYPE_CLASSES: Record<string, string> = {
@@ -67,6 +68,7 @@ export function getTacOpArchetypeClass(archetype: string | undefined): string {
 export type CritOpOption = {
   name: string
   number: number
+  approvedOpsPack: string
 }
 
 export function formatCritOp(name: string, number: number | null | undefined): string {
@@ -188,7 +190,7 @@ export async function fetchMatchFormOptions(): Promise<MatchFormOptions> {
     supabase.from('maps').select('name').order('name', { ascending: true }),
     supabase.from('kill_teams').select('id, name, generic_faction').order('name', { ascending: true }),
     supabase.from('players').select('name').order('name', { ascending: true }),
-    supabase.from('approved_ops_packs').select('id').order('year', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('approved_ops_packs').select('id, name').order('year', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('kill_team_tac_op_archetypes').select('team_id, archetype:tac_op_archetypes(name)'),
   ])
 
@@ -213,7 +215,7 @@ export async function fetchMatchFormOptions(): Promise<MatchFormOptions> {
     players: (playerRows as any[] ?? []).map((row) => row.name),
   }
 
-  const latestOpsPackRow = latestOpsPack as { id: string } | null
+  const latestOpsPackRow = latestOpsPack as { id: string; name: string } | null
   if (!latestOpsPackRow) return { ...formOptions, critOps: [], tacOps: [] }
 
   const [
@@ -236,10 +238,11 @@ export async function fetchMatchFormOptions(): Promise<MatchFormOptions> {
 
   return {
     ...formOptions,
-    critOps: (critOpRows as any[] ?? []).map((row) => ({ name: row.name, number: row.number })),
+    critOps: (critOpRows as any[] ?? []).map((row) => ({ name: row.name, number: row.number, approvedOpsPack: latestOpsPackRow.name })),
     tacOps: (tacOpRows as any[] ?? []).map((row) => ({
       name: row.name,
       archetype: row.archetype?.name ?? 'Other',
+      approvedOpsPack: latestOpsPackRow.name,
     })),
   }
 }

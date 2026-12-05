@@ -21,7 +21,8 @@ interface MatchEditModalProps {
 
 function TacOpSelect({ value, tacOps, onChange }: { value: string | null | undefined; tacOps: TacOpOption[]; onChange: (value: string | null) => void }) {
   const groupedTacOps = tacOps.reduce<Record<string, TacOpOption[]>>((groups, tacOp) => {
-    ;(groups[tacOp.archetype] ??= []).push(tacOp)
+    const group = `${tacOp.approvedOpsPack} — ${tacOp.archetype}`
+    ;(groups[group] ??= []).push(tacOp)
     return groups
   }, {})
   const selectedTacOp = tacOps.find((tacOp) => tacOp.name === value)
@@ -32,9 +33,10 @@ function TacOpSelect({ value, tacOps, onChange }: { value: string | null | undef
     <select className={`tac-op-select ${selectedClass}`} value={value ?? ''} onChange={(event) => onChange(event.target.value || null)}>
       <option value="">None</option>
       {isSavedTacOp && <option value={value ?? ''}>{value}</option>}
-      {Object.entries(groupedTacOps).map(([archetype, options]) => {
+      {Object.entries(groupedTacOps).map(([group, options]) => {
+        const archetype = options[0]?.archetype
         const archetypeClass = getTacOpArchetypeClass(archetype)
-        return <optgroup key={archetype} className={archetypeClass} label={archetype}>{options.map((tacOp) => <option className={archetypeClass} key={tacOp.name} value={tacOp.name}>{tacOp.name}</option>)}</optgroup>
+        return <optgroup key={group} className={archetypeClass} label={group}>{options.map((tacOp) => <option className={archetypeClass} key={tacOp.name} value={tacOp.name}>{tacOp.name}</option>)}</optgroup>
       })}
     </select>
   )
@@ -159,7 +161,10 @@ function MatchEditModal({ match, mode, options, isSaving, error, isUpdatingImage
             <select value={draft.critOp ?? ''} onChange={(event) => setField('critOp', event.target.value || null)}>
               <option value="">None</option>
               {draft.critOp && !options.critOps.some((critOp) => critOp.name === draft.critOp) && <option value={draft.critOp}>{draft.critOp}</option>}
-              {options.critOps.map((critOp) => <option key={critOp.name} value={critOp.name}>{formatCritOp(critOp.name, critOp.number)}</option>)}
+              {[...new Set(options.critOps.map((critOp) => critOp.approvedOpsPack))].map((pack) => {
+                const packOps = options.critOps.filter((critOp) => critOp.approvedOpsPack === pack)
+                return <optgroup key={pack} label={pack}>{packOps.map((critOp) => <option key={critOp.name} value={critOp.name}>{formatCritOp(critOp.name, critOp.number)}</option>)}</optgroup>
+              })}
             </select>
           </label>
 
