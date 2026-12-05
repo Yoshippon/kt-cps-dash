@@ -21,10 +21,10 @@ interface MatchEditModalProps {
 
 function TacOpSelect({ value, tacOps, onChange }: { value: string | null | undefined; tacOps: TacOpOption[]; onChange: (value: string | null) => void }) {
   const groupedTacOps = tacOps.reduce<Record<string, TacOpOption[]>>((groups, tacOp) => {
-    const group = `${tacOp.approvedOpsPack} — ${tacOp.archetype}`
-    ;(groups[group] ??= []).push(tacOp)
+    ;(groups[tacOp.archetype] ??= []).push(tacOp)
     return groups
   }, {})
+  const archetypeOrder = ['Recon', 'Seek And Destroy', 'Security', 'Infiltration']
   const selectedTacOp = tacOps.find((tacOp) => tacOp.name === value)
   const selectedClass = selectedTacOp ? getTacOpArchetypeClass(selectedTacOp.archetype) : ''
   const isSavedTacOp = Boolean(value && !selectedTacOp)
@@ -33,10 +33,10 @@ function TacOpSelect({ value, tacOps, onChange }: { value: string | null | undef
     <select className={`tac-op-select ${selectedClass}`} value={value ?? ''} onChange={(event) => onChange(event.target.value || null)}>
       <option value="">None</option>
       {isSavedTacOp && <option value={value ?? ''}>{value}</option>}
-      {Object.entries(groupedTacOps).map(([group, options]) => {
-        const archetype = options[0]?.archetype
+      {archetypeOrder.filter((archetype) => groupedTacOps[archetype]?.length).map((archetype) => {
         const archetypeClass = getTacOpArchetypeClass(archetype)
-        return <optgroup key={group} className={archetypeClass} label={group}>{options.map((tacOp) => <option className={archetypeClass} key={tacOp.name} value={tacOp.name}>{tacOp.name}</option>)}</optgroup>
+        const options = groupedTacOps[archetype].sort((left, right) => right.approvedOpsPackYear - left.approvedOpsPackYear || left.number - right.number)
+        return <optgroup key={archetype} className={archetypeClass} label={archetype}>{options.map((tacOp) => <option className={archetypeClass} key={tacOp.name} value={tacOp.name}>{tacOp.approvedOpsPackYear} - {tacOp.name}</option>)}</optgroup>
       })}
     </select>
   )
@@ -161,10 +161,24 @@ function MatchEditModal({ match, mode, options, isSaving, error, isUpdatingImage
             <select value={draft.critOp ?? ''} onChange={(event) => setField('critOp', event.target.value || null)}>
               <option value="">None</option>
               {draft.critOp && !options.critOps.some((critOp) => critOp.name === draft.critOp) && <option value={draft.critOp}>{draft.critOp}</option>}
-              {[...new Set(options.critOps.map((critOp) => critOp.approvedOpsPack))].map((pack) => {
-                const packOps = options.critOps.filter((critOp) => critOp.approvedOpsPack === pack)
-                return <optgroup key={pack} label={pack}>{packOps.map((critOp) => <option key={critOp.name} value={critOp.name}>{formatCritOp(critOp.name, critOp.number)}</option>)}</optgroup>
-              })}
+              {[
+                ...(options.critOps.filter((critOp) => critOp.number <= 3).length > 0
+                  ? [['Generic', options.critOps.filter((critOp) => critOp.number <= 3)] as const]
+                  : []),
+                ...[...new Set(options.critOps
+                  .filter((critOp) => critOp.number > 3)
+                  .map((critOp) => critOp.approvedOpsPack))]
+                  .sort((left, right) => {
+                    const leftYear = options.critOps.find((critOp) => critOp.approvedOpsPack === left)?.approvedOpsPackYear ?? 0
+                    const rightYear = options.critOps.find((critOp) => critOp.approvedOpsPack === right)?.approvedOpsPackYear ?? 0
+                    return rightYear - leftYear
+                  })
+                  .map((pack) => [pack, options.critOps.filter((critOp) => critOp.number > 3 && critOp.approvedOpsPack === pack)] as const),
+              ].map(([pack, packOps]) => (
+                <optgroup key={pack} label={pack}>
+                  {packOps.sort((left, right) => left.number - right.number).map((critOp) => <option key={critOp.name} value={critOp.name}>{formatCritOp(critOp.name, critOp.number)}</option>)}
+                </optgroup>
+              ))}
             </select>
           </label>
 

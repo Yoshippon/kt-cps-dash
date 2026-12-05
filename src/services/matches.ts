@@ -50,8 +50,10 @@ export type TeamOption = {
 
 export type TacOpOption = {
   name: string
+  number: number
   archetype: string
   approvedOpsPack: string
+  approvedOpsPackYear: number
 }
 
 export const TAC_OP_ARCHETYPE_CLASSES: Record<string, string> = {
@@ -69,6 +71,7 @@ export type CritOpOption = {
   name: string
   number: number
   approvedOpsPack: string
+  approvedOpsPackYear: number
 }
 
 export function formatCritOp(name: string, number: number | null | undefined): string {
@@ -224,13 +227,11 @@ export async function fetchMatchFormOptions(): Promise<MatchFormOptions> {
   ] = await Promise.all([
     supabase
       .from('crit_ops')
-      .select('number, name')
-      .or(`approved_ops_pack_id.is.null,approved_ops_pack_id.eq.${latestOpsPackRow.id}`)
+      .select('number, name, approved_ops_pack_id, pack:approved_ops_packs(name, year)')
       .order('number', { ascending: true }),
     supabase
       .from('tac_ops')
-      .select('name, archetype:tac_op_archetypes(name)')
-      .eq('approved_ops_pack_id', latestOpsPackRow.id)
+      .select('number, name, archetype:tac_op_archetypes(name), pack:approved_ops_packs(name, year)')
       .order('number', { ascending: true }),
   ])
 
@@ -238,11 +239,18 @@ export async function fetchMatchFormOptions(): Promise<MatchFormOptions> {
 
   return {
     ...formOptions,
-    critOps: (critOpRows as any[] ?? []).map((row) => ({ name: row.name, number: row.number, approvedOpsPack: latestOpsPackRow.name })),
+    critOps: (critOpRows as any[] ?? []).map((row) => ({
+      name: row.name,
+      number: row.number,
+      approvedOpsPack: row.pack?.name ?? 'Generic',
+      approvedOpsPackYear: row.pack?.year ?? 0,
+    })),
     tacOps: (tacOpRows as any[] ?? []).map((row) => ({
       name: row.name,
+      number: row.number,
       archetype: row.archetype?.name ?? 'Other',
-      approvedOpsPack: latestOpsPackRow.name,
+      approvedOpsPack: row.pack?.name ?? 'Unassigned',
+      approvedOpsPackYear: row.pack?.year ?? 0,
     })),
   }
 }
