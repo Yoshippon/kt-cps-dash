@@ -137,8 +137,8 @@ const FALLBACK_MAPS: MapData[] = [
   { name: 'Sector Fatalis', category: 'Open', owners: ['Rafa 1'] },
   { name: 'WTC', category: 'Open', owners: ['Leon'] },
   { name: 'Bunda Secundus', category: 'Hazardous Terrain', owners: ['Davi'] },
+  { name: 'Hivesprawl', category: 'Open', owners: ['Joao'] },
   { name: 'Armageddon', category: 'Open', owners: ['Joao'] },
-  { name: 'KZ Armageddon', category: 'Open', owners: ['Joao'] },
 ]
 
 const FALLBACK_MATCHES: Match[] = [
@@ -412,7 +412,7 @@ export const TEAMS = [
     "trooperApl": 3
   },
   {
-    "killTeam": "Nobz",
+    "killTeam": "Nobz Mob",
     "genericFaction": "Xenos",
     "fortyKFaction": "Orks",
     "season": 6,
