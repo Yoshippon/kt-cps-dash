@@ -23,6 +23,7 @@ const TEAM_LOGO_FILES: Record<string, string> = {
   'Fellgor Ravagers': 'fellgor_ravagers.png',
   'Gellerpox Infected': 'gellerpox_infected.png',
   Goremongers: 'goremongers.png',
+  Greenskins: 'greenskins.png',
   'Hand of the Archon': 'hand_of_the_archon.png',
   'Hearthkyn Salvagers': 'hearthkyn_salvagers.png',
   'Hernkyn Yaegirs': 'hernkyn_yaegirs.png',
