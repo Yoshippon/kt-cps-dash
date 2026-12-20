@@ -54,3 +54,8 @@ export const sortPlayersByStreakAndRecency = (players: string[], matches: Player
       || firstPlayer.localeCompare(secondPlayer)
   })
 }
+
+export const compareMatchupRecency = (
+  firstMostRecent: string | undefined,
+  secondMostRecent: string | undefined,
+) => (firstMostRecent ?? '').localeCompare(secondMostRecent ?? '')

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router'
 import { MATCHES, MAPS } from '../data'
 import type { MapData } from '../data'
 import { formatDate, formatMeetingElapsedTime, formatTimeUntil, getElapsedDays, getElapsedTime, getMeetingStatus } from '../utils/date'
-import { getConsecutiveGames } from '../utils/matches'
+import { compareMatchupRecency, getConsecutiveGames } from '../utils/matches'
 import MapWheel from './MapWheel'
 import MapVoting from './MapVoting'
 
@@ -22,10 +22,16 @@ const getPlayersForWindow = (days: number) => [...new Set(MATCHES.flatMap((match
 
 const getPairKey = (firstPlayer: string, secondPlayer: string) => [firstPlayer, secondPlayer].sort().join('::')
 type SuggestedMatchup = { firstPlayer: string; secondPlayer: string; lastPlayed: string | undefined; map?: MapData }
-type MatchupPlan = { pairs: SuggestedMatchup[]; neverPlayedCount: number; lastPlayedTotal: number }
+type MatchupPlan = {
+  pairs: SuggestedMatchup[]
+  neverPlayedCount: number
+  mostRecentLastPlayed: string | undefined
+  lastPlayedTotal: number
+}
 
 const compareMatchupPlans = (first: MatchupPlan, second: MatchupPlan) => {
   return second.neverPlayedCount - first.neverPlayedCount
+    || compareMatchupRecency(first.mostRecentLastPlayed, second.mostRecentLastPlayed)
     || first.lastPlayedTotal - second.lastPlayedTotal
 }
 
@@ -42,7 +48,9 @@ const selectBestMatchups = (
   randomSeed: number,
 ): SuggestedMatchup[] => {
   const solve = (remainingPlayers: string[]): MatchupPlan | null => {
-    if (remainingPlayers.length === 0) return { pairs: [], neverPlayedCount: 0, lastPlayedTotal: 0 }
+    if (remainingPlayers.length === 0) {
+      return { pairs: [], neverPlayedCount: 0, mostRecentLastPlayed: undefined, lastPlayedTotal: 0 }
+    }
 
     const [firstPlayer, ...otherPlayers] = remainingPlayers
     let bestPlan: MatchupPlan | null = null
@@ -60,6 +68,10 @@ const selectBestMatchups = (
       const plan = {
         pairs: [{ firstPlayer, secondPlayer, lastPlayed }, ...nextPlan.pairs],
         neverPlayedCount: nextPlan.neverPlayedCount + (lastPlayed ? 0 : 1),
+        mostRecentLastPlayed: [lastPlayed, nextPlan.mostRecentLastPlayed]
+          .filter((date): date is string => Boolean(date))
+          .sort()
+          .pop(),
         lastPlayedTotal: nextPlan.lastPlayedTotal + (lastPlayed ? Date.parse(`${lastPlayed}T00:00:00Z`) : 0),
       }
       if (!bestPlan || (randomSeed === 0 && compareMatchupPlans(plan, bestPlan) < 0)) bestPlan = plan
@@ -78,12 +90,14 @@ const compareByeCandidates = (
   {
     pairs: first,
     neverPlayedCount: first.filter((matchup) => !matchup.lastPlayed).length,
+    mostRecentLastPlayed: first.map((matchup) => matchup.lastPlayed).filter((date): date is string => Boolean(date)).sort().pop(),
     lastPlayedTotal: first.reduce((total, matchup) =>
       total + (matchup.lastPlayed ? Date.parse(`${matchup.lastPlayed}T00:00:00Z`) : 0), 0),
   },
   {
     pairs: second,
     neverPlayedCount: second.filter((matchup) => !matchup.lastPlayed).length,
+    mostRecentLastPlayed: second.map((matchup) => matchup.lastPlayed).filter((date): date is string => Boolean(date)).sort().pop(),
     lastPlayedTotal: second.reduce((total, matchup) =>
       total + (matchup.lastPlayed ? Date.parse(`${matchup.lastPlayed}T00:00:00Z`) : 0), 0),
   },
